@@ -22,17 +22,30 @@ layout: false
     .kpi b { display:block; color:var(--brand2); font-size:28px; }
     .actions,.toolbar,.tabs { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
     .actions { margin-top:20px; }
-    button,.button,input { border:1px solid var(--line); border-radius:10px; padding:10px 14px; font:inherit; }
+    button,.button,input[type="search"] { border:1px solid var(--line); border-radius:10px; padding:10px 14px; font:inherit; }
     button,.button { color:var(--text); background:#18253c; cursor:pointer; text-decoration:none; }
     button.active { color:#111827; background:var(--brand2); border-color:var(--brand2); font-weight:700; }
-    input { min-width:min(360px,100%); flex:1; color:var(--text); background:#0b1527; }
+    #search { min-width:min(360px,100%); flex:1; color:var(--text); background:#0b1527; }
+    .toolbar label { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; cursor:pointer; }
+    #priority { margin:0; width:1rem; height:1rem; accent-color:var(--brand2); }
+    #count { margin-left:auto; text-align:right; min-width:4em; font-variant-numeric:tabular-nums; }
     .viewer { margin-top:18px; border:1px solid var(--line); border-radius:18px; overflow:hidden; background:var(--panel); }
     .tabs,.toolbar { padding:14px; border-bottom:1px solid var(--line); }
-    .table-wrap { overflow:auto; max-height:72vh; }
-    table { width:100%; min-width:1250px; border-collapse:separate; border-spacing:0; }
-    th,td { padding:11px 12px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); vertical-align:top; line-height:1.55; white-space:pre-wrap; }
-    th { position:sticky; top:0; z-index:2; color:#111827; background:var(--brand2); text-align:left; }
-    td:nth-child(1),td:nth-child(5),td:nth-child(6),td:nth-child(7),td:nth-child(8),td:nth-child(9),td:nth-child(10) { text-align:center; }
+    .table-wrap { overflow:auto; max-height:72vh; scrollbar-gutter:stable; }
+    table { width:100%; min-width:72rem; table-layout:fixed; border-collapse:separate; border-spacing:0; }
+    th,td { padding:10px 8px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); text-align:center; }
+    thead th { position:sticky; top:0; z-index:2; vertical-align:middle; line-height:1.3; white-space:nowrap; color:#111827; background:var(--brand2); border-color:#11182733; }
+    thead th small { display:block; font-size:.8125em; font-weight:500; line-height:1.6; }
+    /* 业务场景描述使用剩余宽度，其他列不随工作表或筛选结果变化。 */
+    thead th:nth-child(1) { width:3.5rem; }
+    thead th:nth-child(2) { width:5.25rem; }
+    thead th:nth-child(3) { width:10rem; }
+    thead th:nth-child(5) { width:clamp(7.25rem,9vw,8.5rem); }
+    thead th:nth-child(6) { width:clamp(6rem,7.5vw,7rem); }
+    thead th:nth-child(n+7):nth-child(-n+9) { width:clamp(5.5rem,7vw,6.5rem); }
+    thead th:nth-child(10) { width:6.5rem; }
+    tr:not(.summary) > :is(:nth-child(3),:nth-child(4)),tbody th { text-align:left; padding-inline:12px; }
+    td { vertical-align:top; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
     tr.urgent td:last-child { color:#fecaca; background:#7f1d1d88; font-weight:700; }
     tr.summary { font-weight:700; background:#22304a; }
     .empty { padding:48px; text-align:center; color:var(--muted); }
@@ -67,6 +80,11 @@ layout: false
     function renderTabs() {
       tabs.innerHTML = sheets.map((sheet,index) => '<button data-index="'+index+'" class="'+(index===active?'active':'')+'">'+esc(sheet.name)+'</button>').join('');
     }
+    function formatHeader(label) {
+      const [title, unit] = label.split(/\s+(?=（)/);
+      if (unit) return esc(title)+'<small>'+esc(unit)+'</small>';
+      return esc(title.replace(/\s+/g,'')).replace(/^(每月操作|每年操作|每年耗用)(总.+)$/, '$1<br>$2');
+    }
     function renderTable() {
       const sheet = sheets[active];
       const term = search.value.trim().toLowerCase();
@@ -79,11 +97,15 @@ layout: false
       });
       count.textContent = rows.length + ' 行';
       if (!rows.length) { table.innerHTML='<div class="empty">没有匹配的数据</div>'; return; }
-      const head = '<thead><tr>'+sheet.headers.map((h) => '<th>'+esc(h)+'</th>').join('')+'</tr></thead>';
+      const head = '<thead><tr>'+sheet.headers.map((h) => '<th scope="col">'+formatHeader(h)+'</th>').join('')+'</tr></thead>';
       const body = '<tbody>'+rows.map((row) => {
         const p = String(row[9] ?? '');
-        const classes = [(p.includes('紧急')&&p.includes('重要'))?'urgent':'',String(row[2]??'').includes('汇总')?'summary':''].filter(Boolean).join(' ');
-        return '<tr class="'+classes+'">'+sheet.headers.map((_,i) => '<td>'+esc(row[i])+'</td>').join('')+'</tr>';
+        const urgent = p.includes('紧急') && p.includes('重要');
+        // 部门汇总等行的标题沿用工作簿中前六列的空白区域。
+        const rowLabel = row[0] && row.slice(1,6).every(cell => cell === '');
+        const title = rowLabel ? '<th scope="row" colspan="6">'+esc(row[0])+'</th>' : '';
+        const cells = row.slice(rowLabel ? 6 : 0).map(cell => '<td>'+esc(cell)+'</td>').join('');
+        return '<tr class="'+(rowLabel ? 'summary' : urgent ? 'urgent' : '')+'">'+title+cells+'</tr>';
       }).join('')+'</tbody>';
       table.innerHTML='<table>'+head+body+'</table>';
     }
