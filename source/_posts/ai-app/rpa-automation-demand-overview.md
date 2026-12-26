@@ -20,7 +20,7 @@ comment: true
 
 <!-- more -->
 
-> **查看完整数据：** [打开网页版完整数据](/rpa-automation-demand-overview/)，或[下载原始 Excel](/downloads/rpa-automation-demand-overview.xlsx)。网页版支持工作表切换、关键词搜索和“仅看紧急且重要”筛选。
+> **查看完整数据：** [打开网页版完整数据](/rpa-automation-demand-overview/)，或[下载 Excel（149 条需求）](/downloads/rpa-automation-demand-overview.xlsx?v=3512e147)。网页版支持工作表切换、关键词搜索和“仅看紧急且重要”筛选。
 
 ## 数据概览
 
@@ -87,9 +87,9 @@ comment: true
 
 ## 原始数据说明
 
-- 原始 Excel 保持原内容，不修订业务描述和公式。
-- “设计”工作表的部门汇总行含 3 个 `#REF!`，网页版会如实显示；上文的 18 人天来自两条有效明细重新汇总。
+- 本文按最初收集的 150 个场景统计。网页版和 Excel 已补充亚马逊需求并合并重复流程，共保留 149 条需求。
+- “设计”工作表的部门汇总行含 3 个 `#REF!`。新版工作簿不含部门汇总行。上文的 18 人天来自两条有效明细重新汇总。
 - 沃尔玛、独立站和 TikTok 等工作表仍有工作量或优先级空缺，正式立项前应补齐。
 - 表中的人天和优先级来自需求填报，建议在实施前由业务负责人再次确认。
 
-完整内容请进入[网页版数据查看器](/rpa-automation-demand-overview/)，也可以[下载原始工作簿](/downloads/rpa-automation-demand-overview.xlsx)进行筛选和二次分析。
+完整内容请进入[网页版数据查看器](/rpa-automation-demand-overview/)，也可以[下载整理后的工作簿](/downloads/rpa-automation-demand-overview.xlsx?v=3512e147)进行筛选和二次分析。
